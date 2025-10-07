@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X投票まとめサイト</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f8fa;
+      margin: 0;
+      color: #14171a;
+    }
+    header {
+      background: #1da1f2;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      background: #fff;
+      border-bottom: 1px solid #e6ecf0;
+    }
+    .tab {
+      padding: 1rem 2rem;
+      cursor: pointer;
+      font-weight: bold;
+      color: #657786;
+      transition: color 0.3s, border-bottom 0.3s;
+    }
+    .tab.active {
+      color: #1da1f2;
+      border-bottom: 3px solid #1da1f2;
+    }
+    .container {
+      max-width: 900px;
+      margin: 1rem auto;
+      padding: 1rem;
+    }
+    .poll-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 1rem 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .poll-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .poll-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 0.8rem;
+    }
+    .user-info {
+      line-height: 1.1rem;
+    }
+    .user-name {
+      font-weight: bold;
+    }
+    .user-handle {
+      color: #657786;
+      font-size: 0.9rem;
+    }
+    .post-snippet {
+      font-size: 0.95rem;
+      color: #14171a;
+      margin-bottom: 0.5rem;
+    }
+    .poll-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .poll-meta {
+      font-size: 0.9rem;
+      color: #657786;
+      margin-bottom: 0.5rem;
+    }
+    .bar {
+      height: 10px;
+      background: #1da1f2;
+      border-radius: 5px;
+      transition: width 1s ease;
+    }
+    .result {
+      margin: 0.3rem 0;
+    }
+    .vote-btn {
+      background: #1da1f2;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .vote-btn:hover {
+      background: #1991da;
+    }
+    .link {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #1da1f2;
+      text-decoration: none;
+    }
+    .filter {
+      text-align: right;
+      margin-bottom: 1rem;
+    }
+    select {
+      padding: 0.3rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>X投票まとめサイト</header>
+  <div class="tabs">
+    <div class="tab active" data-tab="active">投票受付中</div>
+    <div class="tab" data-tab="ended">終了した投票</div>
+  </div>
+  <div class="container">
+    <div class="filter" id="filterContainer" style="display:none">
+      <label>期間:</label>
+      <select id="periodFilter">
+        <option value="all">すべて</option>
+        <option value="7">過去7日</option>
+        <option value="30">過去30日</option>
+      </select>
+    </div>
+    <div id="pollContainer"></div>
+  </div>
+
+  <script>
+    const questionSamples = [
+      "今一番見たい映画は？",
+      "おすすめの旅行先は？",
+      "最近ハマっているゲームは？",
+      "好きな食べ物は？",
+      "朝食はパン派？ご飯派？",
+      "好きな音楽ジャンルは？",
+      "理想の休日の過ごし方は？",
+      "今読んでいる本は？",
+      "仕事中の集中法は？",
+      "ペットを飼うなら犬派？猫派？",
+      "好きなスポーツは？",
+      "週末の過ごし方は？",
+      "コーヒーはブラック派？ミルク派？",
+      "好きなアプリは？",
+      "朝型？夜型？",
+      "旅行に行くなら国内？海外？",
+      "最近買ったお気に入りアイテムは？",
+      "好きなアニメは？",
+      "勉強のモチベーション維持法は？",
+      "おすすめの映画ジャンルは？"
+    ];
+
+    const polls = [];
+
+    for (let i = 1; i <= 20; i++) {
+      const daysAgo = Math.floor(Math.random() * 60);
+      const question = questionSamples[Math.floor(Math.random() * questionSamples.length)];
+      polls.push({
+        id: i,
+        user: {
+          name: `ユーザー${i}`,
+          handle: `@user${i}`,
+          avatar: `https://randomuser.me/api/portraits/men/${i}.jpg`
+        },
+        snippet: `こんな質問をしてみます。`,
+        title: question,
+        totalVotes: Math.floor(Math.random() * 1000) + 50,
+        options: [
+          { text: '選択肢A', votes: Math.floor(Math.random() * 500) },
+          { text: '選択肢B', votes: Math.floor(Math.random() * 500) },
+          { text: '選択肢C', votes: Math.floor(Math.random() * 500) }
+        ],
+        active: Math.random() > 0.5,
+        endDate: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
+        link: 'https://x.com/example/status/' + (1000 + i)
+      });
+    }
+
+    const pollContainer = document.getElementById('pollContainer');
+    const tabs = document.querySelectorAll('.tab');
+    const filterContainer = document.getElementById('filterContainer');
+    const periodFilter = document.getElementById('periodFilter');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const isActive = tab.dataset.tab === 'active';
+        filterContainer.style.display = isActive ? 'none' : 'block';
+        renderPolls(isActive);
+      });
+    });
+
+    periodFilter.addEventListener('change', () => {
+      renderPolls(false);
+    });
+
+    function renderPolls(showActive) {
+      pollContainer.innerHTML = '';
+      let filtered = polls.filter(p => p.active === showActive);
+
+      if (!showActive) {
+        const value = periodFilter.value;
+        if (value !== 'all') {
+          const days = parseInt(value);
+          const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+          filtered = filtered.filter(p => p.endDate >= cutoff);
+        }
+      }
+
+      filtered.sort((a,b) => b.totalVotes - a.totalVotes);
+
+      filtered.forEach(poll => {
+        const div = document.createElement('div');
+        div.className = 'poll-card';
+
+        const sumVotes = poll.options.reduce((sum, o) => sum + o.votes, 0);
+        const normalizedOptions = poll.options.map(o => {
+          const pct = sumVotes > 0 ? Math.round((o.votes / sumVotes) * 100) : 0;
+          return { ...o, pct };
+        });
+
+        div.innerHTML = `
+          <div class="poll-header">
+            <img src='${poll.user.avatar}' class='avatar'>
+            <div class='user-info'>
+              <div class='user-name'>${poll.user.name}</div>
+              <div class='user-handle'>${poll.user.handle}</div>
+            </div>
+          </div>
+          <div class='post-snippet'>${poll.snippet}</div>
+          <div class="poll-title">${poll.title}</div>
+          <div class="poll-meta">投票数: ${poll.totalVotes}</div>
+          ${normalizedOptions.map(opt => `<div class='result'>${opt.text} (${opt.pct}%)<div class='bar' style='width:${opt.pct}%;'></div></div>`).join('')}
+          ${showActive ? `<button class='vote-btn'>この投票に参加する</button>` : ''}
+          <a href='${poll.link}' class='link' target='_blank'>元の投稿を見る</a>
+        `;
+        pollContainer.appendChild(div);
+      });
+    }
+
+    renderPolls(true);
+  </script>
+</body>
+</html>
