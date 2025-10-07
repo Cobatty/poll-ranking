@@ -10,20 +10,39 @@
       background: #f5f8fa;
       margin: 0;
       color: #14171a;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: #15202b;
+      color: #e1e8ed;
     }
     header {
-      background: #1da1f2;
+      background: linear-gradient(90deg, #1da1f2, #17bf63);
       color: white;
       text-align: center;
       padding: 1rem;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+    .sponsor-banner {
+      background: #fff3cd;
+      color: #856404;
+      text-align: center;
+      padding: 0.8rem;
+      font-weight: bold;
+      border-bottom: 1px solid #ffeeba;
     }
     .tabs {
       display: flex;
       justify-content: center;
       background: #fff;
       border-bottom: 1px solid #e6ecf0;
+      transition: background 0.3s;
+    }
+    body.dark .tabs {
+      background: #192734;
+      border-bottom: 1px solid #333;
     }
     .tab {
       padding: 1rem 2rem;
@@ -40,14 +59,31 @@
       max-width: 900px;
       margin: 1rem auto;
       padding: 1rem;
+      position: relative;
+    }
+    .rank-label {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      background: #1da1f2;
+      color: white;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     .poll-card {
       background: #fff;
       border-radius: 16px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
       padding: 1rem 1.5rem;
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
     }
     .poll-card:hover {
       transform: translateY(-4px);
@@ -67,37 +103,13 @@
     .user-info {
       line-height: 1.1rem;
     }
-    .user-name {
-      font-weight: bold;
-    }
-    .user-handle {
-      color: #657786;
-      font-size: 0.9rem;
-    }
-    .post-snippet {
-      font-size: 0.95rem;
-      color: #14171a;
-      margin-bottom: 0.5rem;
-    }
-    .poll-title {
-      font-weight: bold;
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-    }
-    .poll-meta {
-      font-size: 0.9rem;
-      color: #657786;
-      margin-bottom: 0.5rem;
-    }
-    .bar {
-      height: 10px;
-      background: #1da1f2;
-      border-radius: 5px;
-      transition: width 1s ease;
-    }
-    .result {
-      margin: 0.3rem 0;
-    }
+    .user-name { font-weight: bold; }
+    .user-handle { color: #657786; font-size: 0.9rem; }
+    .poll-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .poll-meta { font-size: 0.9rem; color: #657786; margin-bottom: 0.5rem; display: flex; justify-content: space-between; }
+    .countdown { color: #17bf63; font-weight: bold; }
+    .result { margin: 0.3rem 0; }
+    .bar { height: 10px; border-radius: 5px; transition: width 1s ease; }
     .vote-btn {
       background: #1da1f2;
       color: white;
@@ -106,154 +118,125 @@
       border-radius: 20px;
       cursor: pointer;
       font-weight: bold;
-      transition: 0.2s;
     }
-    .vote-btn:hover {
-      background: #1991da;
+    .meta-right { font-size: 0.85rem; color: #657786; }
+    .ad-banner {
+      position: fixed; top: 150px; width: 120px; height: 600px; background: #e6ecf0; color: #657786; text-align: center; line-height: 600px; font-weight: bold; border-radius: 8px;
     }
-    .link {
-      display: inline-block;
-      margin-top: 0.5rem;
-      font-size: 0.9rem;
-      color: #1da1f2;
-      text-decoration: none;
-    }
-    .filter {
-      text-align: right;
-      margin-bottom: 1rem;
-    }
-    select {
-      padding: 0.3rem;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-    }
+    .ad-left { left: 10px; }
+    .ad-right { right: 10px; }
+    @media(max-width: 768px){ .ad-banner { display:none; } .ad-mobile { position: fixed; bottom: 0; left: 0; width: 100%; height: 80px; background: #e6ecf0; text-align: center; line-height: 80px; font-weight: bold; color: #657786; border-top: 1px solid #ccc; } }
   </style>
 </head>
 <body>
   <header>X投票まとめサイト</header>
+  <div class="sponsor-banner">🎯 提供：SoftBank・スターバックス・任天堂キャンペーン特集 🎯</div>
+  <div class="ad-banner ad-left">広告</div>
+  <div class="ad-banner ad-right">広告</div>
+  <div class="ad-mobile">広告バナー</div>
+
   <div class="tabs">
-    <div class="tab active" data-tab="active">投票受付中</div>
+    <div class="tab active" data-tab="active">投票受付中ランキング</div>
     <div class="tab" data-tab="ended">終了した投票</div>
   </div>
+
   <div class="container">
-    <div class="filter" id="filterContainer" style="display:none">
-      <label>期間:</label>
-      <select id="periodFilter">
-        <option value="all">すべて</option>
-        <option value="7">過去7日</option>
-        <option value="30">過去30日</option>
-      </select>
-    </div>
     <div id="pollContainer"></div>
   </div>
 
   <script>
+    const colors = ['#1da1f2','#17bf63','#ffad1f','#f45d22','#794bc4'];
+
     const questionSamples = [
-      "今一番見たい映画は？",
-      "おすすめの旅行先は？",
-      "最近ハマっているゲームは？",
-      "好きな食べ物は？",
-      "朝食はパン派？ご飯派？",
-      "好きな音楽ジャンルは？",
-      "理想の休日の過ごし方は？",
-      "今読んでいる本は？",
-      "仕事中の集中法は？",
-      "ペットを飼うなら犬派？猫派？",
-      "好きなスポーツは？",
-      "週末の過ごし方は？",
-      "コーヒーはブラック派？ミルク派？",
-      "好きなアプリは？",
-      "朝型？夜型？",
-      "旅行に行くなら国内？海外？",
-      "最近買ったお気に入りアイテムは？",
-      "好きなアニメは？",
-      "勉強のモチベーション維持法は？",
-      "おすすめの映画ジャンルは？"
+      "【スターバックス】新作フラペチーノ、どれを飲みたい？",
+      "【ユニクロ】この秋に買うならどのアウター？",
+      "【マクドナルド】新バーガー対決！",
+      "【Netflix】次に見るドラマは？",
+      "【任天堂】スプラトゥーン人気ブキ投票",
+      "【Apple】次に期待する新機能は？",
+      "【Google】Pixel 9の推しカラーは？",
+      "【HIKAKIN】次の動画テーマは？",
+      "【JAL】行きたい旅行先は？",
+      "【NIKE】どのコラボスニーカーを買う？",
+      "【トヨタ】次世代EVコンセプト投票",
+      "【ローソン】新スイーツ人気投票",
+      "【セブン】カフェラテ派？ブラック派？",
+      "【Spotify】2025年注目アーティストは？",
+      "【ANA】家族旅行で行きたい都市",
+      "【PlayStation】期待のゲームタイトル",
+      "【資生堂】春の新作コスメ人気投票",
+      "【Canon】カメラファンが選ぶ名機",
+      "【サントリー】新作飲料、どれを試したい？",
+      "【ユーチューバーQuizKnock】次にやってほしい企画は？"
     ];
 
     const polls = [];
-
-    for (let i = 1; i <= 20; i++) {
-      const daysAgo = Math.floor(Math.random() * 60);
-      const question = questionSamples[Math.floor(Math.random() * questionSamples.length)];
+    for(let i=0;i<questionSamples.length;i++){
+      const daysAgo=Math.floor(Math.random()*20);
+      const createdAt=new Date(Date.now()-daysAgo*86400000);
+      const duration=Math.random()*1e8;
+      const endDate=new Date(createdAt.getTime()+duration);
       polls.push({
-        id: i,
-        user: {
-          name: `ユーザー${i}`,
-          handle: `@user${i}`,
-          avatar: `https://randomuser.me/api/portraits/men/${i}.jpg`
-        },
-        snippet: `こんな質問をしてみます。`,
-        title: question,
-        totalVotes: Math.floor(Math.random() * 1000) + 50,
-        options: [
-          { text: '選択肢A', votes: Math.floor(Math.random() * 500) },
-          { text: '選択肢B', votes: Math.floor(Math.random() * 500) },
-          { text: '選択肢C', votes: Math.floor(Math.random() * 500) }
-        ],
-        active: Math.random() > 0.5,
-        endDate: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
-        link: 'https://x.com/example/status/' + (1000 + i)
+        id:i+1,
+        title:questionSamples[i],
+        user:{name:`公式アカウント${i+1}`,handle:`@official${i+1}`,avatar:`https://randomuser.me/api/portraits/${i%2?'men':'women'}/${i+5}.jpg`},
+        snippet:"キャンペーン実施中！",
+        totalVotes:Math.floor(Math.random()*15000)+1000,
+        comments:Math.floor(Math.random()*1000)+10,
+        reposts:Math.floor(Math.random()*5000)+50,
+        options:[{text:'選択肢A',votes:Math.floor(Math.random()*5000)},{text:'選択肢B',votes:Math.floor(Math.random()*5000)},{text:'選択肢C',votes:Math.floor(Math.random()*5000)}],
+        active:Math.random()>0.5,
+        createdAt,endDate,
+        link:'https://x.com/example/status/'+(1000+i)
       });
     }
 
-    const pollContainer = document.getElementById('pollContainer');
-    const tabs = document.querySelectorAll('.tab');
-    const filterContainer = document.getElementById('filterContainer');
-    const periodFilter = document.getElementById('periodFilter');
+    const pollContainer=document.getElementById('pollContainer');
+    const tabs=document.querySelectorAll('.tab');
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
+    tabs.forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        tabs.forEach(t=>t.classList.remove('active'));
         tab.classList.add('active');
-        const isActive = tab.dataset.tab === 'active';
-        filterContainer.style.display = isActive ? 'none' : 'block';
+        const isActive=tab.dataset.tab==='active';
         renderPolls(isActive);
       });
     });
 
-    periodFilter.addEventListener('change', () => {
-      renderPolls(false);
-    });
+    function getCountdownText(endDate){
+      const diff=endDate-new Date();
+      if(diff<=0) return '終了';
+      const days=Math.floor(diff/86400000);
+      const hours=Math.floor((diff%86400000)/3600000);
+      return `終了まであと${days}日${hours}時間`;
+    }
 
-    function renderPolls(showActive) {
-      pollContainer.innerHTML = '';
-      let filtered = polls.filter(p => p.active === showActive);
-
-      if (!showActive) {
-        const value = periodFilter.value;
-        if (value !== 'all') {
-          const days = parseInt(value);
-          const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-          filtered = filtered.filter(p => p.endDate >= cutoff);
-        }
-      }
-
-      filtered.sort((a,b) => b.totalVotes - a.totalVotes);
-
-      filtered.forEach(poll => {
-        const div = document.createElement('div');
-        div.className = 'poll-card';
-
-        const sumVotes = poll.options.reduce((sum, o) => sum + o.votes, 0);
-        const normalizedOptions = poll.options.map(o => {
-          const pct = sumVotes > 0 ? Math.round((o.votes / sumVotes) * 100) : 0;
-          return { ...o, pct };
-        });
-
-        div.innerHTML = `
-          <div class="poll-header">
+    function renderPolls(showActive){
+      pollContainer.innerHTML='';
+      let filtered=polls.filter(p=>p.active===showActive);
+      filtered.sort((a,b)=>b.totalVotes-a.totalVotes);
+      filtered.forEach((poll,idx)=>{
+        const div=document.createElement('div');
+        div.className='poll-card';
+        const rank=idx+1;
+        const sumVotes=poll.options.reduce((s,o)=>s+o.votes,0);
+        const normalized=poll.options.map((o,i)=>{const pct=sumVotes?Math.round(o.votes/sumVotes*100):0;return{...o,pct,color:colors[i%colors.length]}});
+        div.innerHTML=`
+          <div class='rank-label'>${rank}</div>
+          <div class='poll-header'>
             <img src='${poll.user.avatar}' class='avatar'>
             <div class='user-info'>
               <div class='user-name'>${poll.user.name}</div>
               <div class='user-handle'>${poll.user.handle}</div>
             </div>
           </div>
-          <div class='post-snippet'>${poll.snippet}</div>
-          <div class="poll-title">${poll.title}</div>
-          <div class="poll-meta">投票数: ${poll.totalVotes}</div>
-          ${normalizedOptions.map(opt => `<div class='result'>${opt.text} (${opt.pct}%)<div class='bar' style='width:${opt.pct}%;'></div></div>`).join('')}
-          ${showActive ? `<button class='vote-btn'>この投票に参加する</button>` : ''}
+          <div class='poll-title'>${poll.title}</div>
+          <div class='poll-meta'>
+            <span>投票数: ${poll.totalVotes.toLocaleString()}・投稿日: ${poll.createdAt.toLocaleDateString()}</span>
+            <span class='meta-right'>💬 ${poll.comments} 🔁 ${poll.reposts} <span class='countdown'>${getCountdownText(poll.endDate)}</span></span>
+          </div>
+          ${normalized.map(opt=>`<div class='result'>${opt.text} (${opt.pct}%)<div class='bar' style='width:${opt.pct}%;background:${opt.color}'></div></div>`).join('')}
+          ${showActive?`<button class='vote-btn'>この投票に参加する</button>`:''}
           <a href='${poll.link}' class='link' target='_blank'>元の投稿を見る</a>
         `;
         pollContainer.appendChild(div);
